@@ -2,12 +2,7 @@
 
 🌐 **[Live demo](https://gonbitz.github.io/states/)**
 
-![Home screen](img/img.png)
-
-<p>
-  <img src="img/page.png" alt="Cubit page with todos, light mode" width="68%">
-  <img src="img/mobile-dark.png" alt="ValueNotifier page on mobile, dark mode" width="28%">
-</p>
+![Flutter State Management Playground on desktop and mobile](img/img.png)
 
 A hands-on comparison of **7 state management approaches** in Flutter, all solving the same Todo app problem. Each approach lives in its own isolated feature folder, and every page shares the exact same UI, so the only thing that changes between them is how state is wired. Open the code side-by-side and compare how each one handles state changes, rebuilds, and lifecycle.
 

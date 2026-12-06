@@ -1,29 +1,48 @@
 name: states
-description: "A new Flutter project."
+description: "Flutter State Management Playground: one todo app, seven state management approaches."
 
 publish_to: "none"
 
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.10.0
 
 dependencies:
-  cupertino_icons: ^1.0.8
-  equatable: ^2.0.5
+  cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.7
+  equatable: ^3.0.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.0.0
-  flutter_riverpod: ^3.3.1
-  http: ^1.2.0
+  flutter_riverpod: ^3.5.0
+  material_ui: ^1.12.0
   provider: ^6.1.2
   rxdart: ^0.28.0
-  signals_flutter: ^6.3.0
+  signals_flutter: ^7.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^9.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/fonts/allo/OFL.txt
+
+  # Allo by Josh Puckett, SIL Open Font License 1.1 (assets/fonts/allo/OFL.txt).
+  fonts:
+    - family: Allo
+      fonts:
+        - asset: assets/fonts/allo/Allo-Light.otf
+          weight: 300
+        - asset: assets/fonts/allo/Allo-Regular.otf
+          weight: 400
+        - asset: assets/fonts/allo/Allo-Medium.otf
+          weight: 500
+        - asset: assets/fonts/allo/Allo-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/allo/Allo-Bold.otf
+          weight: 700

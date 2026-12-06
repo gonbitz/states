@@ -1,70 +1,176 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:states/core/models/todo.dart';
 
+/// Renders a list of todos. Stateless: the caller owns the todos and the
+/// callbacks, which is the only thing that differs between approaches.
 class TodoList extends StatelessWidget {
   const TodoList({
     required this.todos,
     required this.onToggle,
     required this.onDelete,
-    required this.accentColor,
     super.key,
   });
 
   final List<Todo> todos;
   final void Function(String id) onToggle;
   final void Function(String id) onDelete;
-  final Color accentColor;
 
   @override
   Widget build(BuildContext context) {
-    if (todos.isEmpty) {
-      return const Center(
-        child: Text(
-          'No hay tareas.\nAgregá una abajo.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey, fontSize: 16),
+    if (todos.isEmpty) return const _EmptyState();
+
+    final done = todos.where((t) => t.done).length;
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: _ProgressSummary(done: done, total: todos.length),
         ),
-      );
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: todos.length,
-      itemBuilder: (_, i) {
-        final todo = todos[i];
-        return ListTile(
-          leading: Checkbox(
-            value: todo.done,
-            activeColor: accentColor,
-            onChanged: (_) => onToggle(todo.id),
-          ),
-          title: Text(
-            todo.text,
-            style: TextStyle(
-              decoration: todo.done ? TextDecoration.lineThrough : null,
-              color: todo.done ? Colors.grey : null,
+        SliverPadding(
+          padding: const .fromLTRB(8, 0, 8, 8),
+          sliver: SliverList.builder(
+            itemCount: todos.length,
+            itemBuilder: (context, i) => _TodoTile(
+              todo: todos[i],
+              onToggle: onToggle,
+              onDelete: onDelete,
             ),
           ),
-          trailing: IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => onDelete(todo.id),
-          ),
-        );
-      },
+        ),
+      ],
     );
   }
 }
 
+class _TodoTile extends StatelessWidget {
+  const _TodoTile({
+    required this.todo,
+    required this.onToggle,
+    required this.onDelete,
+  });
+
+  final Todo todo;
+  final void Function(String id) onToggle;
+  final void Function(String id) onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final baseStyle = theme.textTheme.bodyLarge!;
+
+    return Dismissible(
+      key: ValueKey(todo.id),
+      direction: .endToStart,
+      onDismissed: (_) => onDelete(todo.id),
+      background: Container(
+        alignment: .centerRight,
+        padding: const .symmetric(horizontal: 24),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer,
+          borderRadius: .circular(16),
+        ),
+        child: Icon(Icons.delete_outline, color: scheme.onErrorContainer),
+      ),
+      child: CheckboxListTile(
+        value: todo.done,
+        onChanged: (_) => onToggle(todo.id),
+        controlAffinity: .leading,
+        title: AnimatedDefaultTextStyle(
+          duration: Durations.medium2,
+          curve: Easing.standard,
+          style: todo.done
+              ? baseStyle.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  decoration: TextDecoration.lineThrough,
+                )
+              : baseStyle.copyWith(color: scheme.onSurface),
+          child: Text(todo.text),
+        ),
+        secondary: IconButton(
+          tooltip: 'Delete',
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => onDelete(todo.id),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressSummary extends StatelessWidget {
+  const _ProgressSummary({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final pending = total - done;
+    return Padding(
+      padding: const .fromLTRB(24, 12, 24, 8),
+      child: Column(
+        crossAxisAlignment: .start,
+        spacing: 8,
+        children: [
+          Text(
+            '$pending pending · $done done',
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: done / total),
+            duration: Durations.medium4,
+            curve: Easing.emphasizedDecelerate,
+            builder: (context, value, _) =>
+                LinearProgressIndicator(value: value),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Center(
+      child: Padding(
+        padding: const .all(32),
+        child: Column(
+          mainAxisSize: .min,
+          spacing: 12,
+          children: [
+            Icon(Icons.task_alt_rounded, size: 56, color: scheme.primary),
+            Text('All caught up', style: theme.textTheme.titleLarge),
+            Text(
+              'No tasks yet. Add one below.',
+              textAlign: .center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Text field + add button. Owns only its focus, never the todos.
 class TodoInputBar extends StatefulWidget {
   const TodoInputBar({
     required this.controller,
     required this.onSubmit,
-    required this.accentColor,
     super.key,
   });
 
   final TextEditingController controller;
   final VoidCallback onSubmit;
-  final Color accentColor;
 
   @override
   State<TodoInputBar> createState() => _TodoInputBarState();
@@ -87,60 +193,34 @@ class _TodoInputBarState extends State<TodoInputBar> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const .fromLTRB(16, 8, 16, 16),
         child: Row(
+          spacing: 8,
           children: [
             Expanded(
               child: TextField(
                 focusNode: _focusNode,
                 controller: widget.controller,
                 onSubmitted: (_) => _handleSubmit(),
-                decoration: InputDecoration(
-                  hintText: 'Nueva tarea...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
+                textCapitalization: .sentences,
+                textInputAction: .done,
+                decoration: const InputDecoration(
+                  hintText: 'New task…',
+                  prefixIcon: Icon(Icons.add_task_rounded),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            FilledButton(
+            IconButton.filled(
+              tooltip: 'Add',
+              iconSize: 28,
+              padding: const .all(14),
               onPressed: _handleSubmit,
-              style: FilledButton.styleFrom(
-                backgroundColor: widget.accentColor,
-              ),
-              child: const Icon(Icons.add),
+              icon: const Icon(Icons.arrow_upward_rounded),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class TodoInfoChip extends StatelessWidget {
-  const TodoInfoChip({
-    required this.label,
-    required this.color,
-    super.key,
-  });
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Chip(
-        label: Text(label, style: const TextStyle(fontSize: 11)),
-        backgroundColor: color.withValues(alpha: 0.12),
-        side: BorderSide(color: color.withValues(alpha: 0.3)),
       ),
     );
   }

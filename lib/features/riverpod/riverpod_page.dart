@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
 import 'package:states/features/riverpod/todo_notifier.dart';
 
@@ -29,32 +30,15 @@ class _RiverpodPageState extends ConsumerState<RiverpodPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(todoNotifierProvider);
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Riverpod — NotifierProvider'),
-        backgroundColor: Colors.green.shade100,
+    final notifier = ref.read(todoNotifierProvider.notifier);
+    return ApproachScaffold(
+      approach: .riverpod,
+      list: TodoList(
+        todos: state.todos,
+        onToggle: notifier.toggle,
+        onDelete: notifier.remove,
       ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'ref.watch(provider) → ConsumerWidget reconstruye',
-            color: Colors.green,
-          ),
-          Expanded(
-            child: TodoList(
-              todos: state.todos,
-              onToggle: ref.read(todoNotifierProvider.notifier).toggle,
-              onDelete: ref.read(todoNotifierProvider.notifier).remove,
-              accentColor: Colors.green,
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.green,
-          ),
-        ],
-      ),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
 import 'package:states/features/change_notifier/todo_change_notifier.dart';
 
@@ -41,32 +42,14 @@ class _ChangeNotifierContentState extends State<_ChangeNotifierContent> {
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<TodoChangeNotifier>();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ChangeNotifier + Provider'),
-        backgroundColor: Colors.blue.shade100,
+    return ApproachScaffold(
+      approach: .changeNotifier,
+      list: TodoList(
+        todos: notifier.todos,
+        onToggle: notifier.toggle,
+        onDelete: notifier.remove,
       ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'notifyListeners() → context.watch reconstruye',
-            color: Colors.blue,
-          ),
-          Expanded(
-            child: TodoList(
-              todos: notifier.todos,
-              onToggle: context.read<TodoChangeNotifier>().toggle,
-              onDelete: context.read<TodoChangeNotifier>().remove,
-              accentColor: Colors.blue,
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.blue,
-          ),
-        ],
-      ),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }

@@ -1,39 +1,18 @@
 import 'package:rxdart/rxdart.dart';
-import 'package:states/core/models/todo.dart';
-import 'package:states/features/cubit/todo_state.dart';
+import 'package:states/core/models/todo_state.dart';
 
 class TodoRxController {
   final _subject = BehaviorSubject<TodoState>.seeded(const TodoState());
 
-  Stream<TodoState> get stream => _subject.stream;
-  TodoState get current => _subject.value;
+  /// A [ValueStream] always holds the latest value, so the UI can render it
+  /// synchronously before the first event arrives.
+  ValueStream<TodoState> get stream => _subject.stream;
 
-  void add(String text) {
-    _subject.add(
-      current.copyWith(
-        todos: [
-          ...current.todos,
-          Todo(id: DateTime.now().toIso8601String(), text: text),
-        ],
-      ),
-    );
-  }
+  void add(String text) => _subject.add(_subject.value.added(text));
 
-  void remove(String id) {
-    _subject.add(
-      current.copyWith(todos: current.todos.where((t) => t.id != id).toList()),
-    );
-  }
+  void toggle(String id) => _subject.add(_subject.value.toggled(id));
 
-  void toggle(String id) {
-    _subject.add(
-      current.copyWith(
-        todos: current.todos
-            .map((t) => t.id == id ? t.copyWith(done: !t.done) : t)
-            .toList(),
-      ),
-    );
-  }
+  void remove(String id) => _subject.add(_subject.value.removed(id));
 
-  void dispose() => _subject.close();
+  Future<void> dispose() => _subject.close();
 }

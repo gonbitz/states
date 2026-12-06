@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:states/core/models/todo_state.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
-import 'package:states/features/cubit/todo_state.dart';
 import 'package:states/features/rxdart/todo_rx_controller.dart';
 
 class RxDartPage extends StatefulWidget {
@@ -16,7 +19,7 @@ class _RxDartPageState extends State<RxDartPage> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    unawaited(_controller.dispose());
     _textController.dispose();
     super.dispose();
   }
@@ -30,37 +33,18 @@ class _RxDartPageState extends State<RxDartPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('RxDart — BehaviorSubject'),
-        backgroundColor: Colors.purple.shade100,
+    return ApproachScaffold(
+      approach: .rxDart,
+      list: StreamBuilder<TodoState>(
+        stream: _controller.stream,
+        initialData: _controller.stream.value,
+        builder: (context, snapshot) => TodoList(
+          todos: snapshot.data?.todos ?? const [],
+          onToggle: _controller.toggle,
+          onDelete: _controller.remove,
+        ),
       ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'subject.add(lista) → StreamBuilder reconstruye',
-            color: Colors.purple,
-          ),
-          Expanded(
-            child: StreamBuilder<TodoState>(
-              stream: _controller.stream,
-              builder: (context, snapshot) {
-                return TodoList(
-                  todos: snapshot.data?.todos ?? [],
-                  onToggle: _controller.toggle,
-                  onDelete: _controller.remove,
-                  accentColor: Colors.purple,
-                );
-              },
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.purple,
-          ),
-        ],
-      ),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }

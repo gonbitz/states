@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:states/core/models/todo.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
 
 class SetStatePage extends StatefulWidget {
@@ -21,7 +22,7 @@ class _SetStatePageState extends State<SetStatePage> {
 
   void _add(String text) {
     setState(() {
-      _todos.add(Todo(id: DateTime.now().toIso8601String(), text: text));
+      _todos.add(Todo.create(text));
     });
   }
 
@@ -46,32 +47,10 @@ class _SetStatePageState extends State<SetStatePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('setState'),
-        backgroundColor: Colors.grey.shade200,
-      ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'setState(() {}) → rebuild del widget completo',
-            color: Colors.grey,
-          ),
-          Expanded(
-            child: TodoList(
-              todos: _todos,
-              onToggle: _toggle,
-              onDelete: _remove,
-              accentColor: Colors.grey,
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.grey.shade700,
-          ),
-        ],
-      ),
+    return ApproachScaffold(
+      approach: .setState,
+      list: TodoList(todos: _todos, onToggle: _toggle, onDelete: _remove),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }

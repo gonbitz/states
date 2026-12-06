@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:states/core/models/todo_state.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
-import 'package:states/features/cubit/todo_state.dart';
 import 'package:states/features/value_notifier/todo_value_notifier.dart';
 
 class ValueNotifierPage extends StatefulWidget {
@@ -30,37 +31,17 @@ class _ValueNotifierPageState extends State<ValueNotifierPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('ValueNotifier'),
-        backgroundColor: Colors.teal.shade100,
+    return ApproachScaffold(
+      approach: .valueNotifier,
+      list: ValueListenableBuilder<TodoState>(
+        valueListenable: _notifier,
+        builder: (context, state, _) => TodoList(
+          todos: state.todos,
+          onToggle: _notifier.toggle,
+          onDelete: _notifier.remove,
+        ),
       ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'value = lista → ValueListenableBuilder reconstruye',
-            color: Colors.teal,
-          ),
-          Expanded(
-            child: ValueListenableBuilder<TodoState>(
-              valueListenable: _notifier,
-              builder: (context, state, child) {
-                return TodoList(
-                  todos: state.todos,
-                  onToggle: _notifier.toggle,
-                  onDelete: _notifier.remove,
-                  accentColor: Colors.teal,
-                );
-              },
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.teal,
-          ),
-        ],
-      ),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:states/core/models/todo_state.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
 import 'package:states/features/cubit/todo_cubit.dart';
-import 'package:states/features/cubit/todo_state.dart';
 
 class CubitPage extends StatelessWidget {
   const CubitPage({super.key});
@@ -41,36 +42,17 @@ class _CubitPageContentState extends State<_CubitPageContent> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cubit (flutter_bloc)'),
-        backgroundColor: Colors.orange.shade100,
+    final cubit = context.read<TodoCubit>();
+    return ApproachScaffold(
+      approach: .cubit,
+      list: BlocBuilder<TodoCubit, TodoState>(
+        builder: (context, state) => TodoList(
+          todos: state.todos,
+          onToggle: cubit.toggle,
+          onDelete: cubit.remove,
+        ),
       ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'emit(lista) → BlocBuilder reconstruye',
-            color: Colors.orange,
-          ),
-          Expanded(
-            child: BlocBuilder<TodoCubit, TodoState>(
-              builder: (context, state) {
-                return TodoList(
-                  todos: state.todos,
-                  onToggle: context.read<TodoCubit>().toggle,
-                  onDelete: context.read<TodoCubit>().remove,
-                  accentColor: Colors.orange,
-                );
-              },
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.orange,
-          ),
-        ],
-      ),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }

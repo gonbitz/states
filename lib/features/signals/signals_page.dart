@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:signals_flutter/signals_flutter.dart';
+import 'package:states/core/widgets/approach_scaffold.dart';
 import 'package:states/core/widgets/todo_widgets.dart';
 import 'package:states/features/signals/todo_signals_controller.dart';
 
@@ -30,34 +31,16 @@ class _SignalsPageState extends State<SignalsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Signals'),
-        backgroundColor: Colors.red.shade100,
+    return ApproachScaffold(
+      approach: .signals,
+      list: SignalBuilder(
+        builder: (context) => TodoList(
+          todos: _controller.state.value.todos,
+          onToggle: _controller.toggle,
+          onDelete: _controller.remove,
+        ),
       ),
-      body: Column(
-        children: [
-          const TodoInfoChip(
-            label: 'signal.value = ... → Watch reconstruye',
-            color: Colors.red,
-          ),
-          Expanded(
-            child: Watch(
-              (context) => TodoList(
-                todos: _controller.todos.value,
-                onToggle: _controller.toggle,
-                onDelete: _controller.remove,
-                accentColor: Colors.red,
-              ),
-            ),
-          ),
-          TodoInputBar(
-            controller: _textController,
-            onSubmit: _submit,
-            accentColor: Colors.red,
-          ),
-        ],
-      ),
+      input: TodoInputBar(controller: _textController, onSubmit: _submit),
     );
   }
 }
